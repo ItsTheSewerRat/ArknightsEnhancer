@@ -502,6 +502,9 @@ namespace
 
     void on_init_effect_runtime(reshade::api::effect_runtime *runtime)
     {
+        if (g_input.runtime != nullptr && g_input.runtime != runtime)
+            return;
+
         const auto window = static_cast<HWND>(runtime->get_hwnd());
         if (window == nullptr)
             return;
@@ -510,6 +513,14 @@ namespace
         const DWORD thread_id = GetWindowThreadProcessId(window, &process_id);
         if (thread_id == 0 || process_id != GetCurrentProcessId())
             return;
+
+        wchar_t window_class[32] = {};
+        if (GetClassNameW(window, window_class, _countof(window_class)) == 0 ||
+            lstrcmpW(window_class, L"UnityWndClass") != 0 ||
+            GetAncestor(window, GA_ROOTOWNER) != window)
+        {
+            return;
+        }
 
         if (g_input.window != window)
         {
@@ -556,16 +567,25 @@ namespace
     }
 
     bool on_reshade_open_overlay(
-        reshade::api::effect_runtime *,
+        reshade::api::effect_runtime *runtime,
         bool open,
         reshade::api::input_source)
     {
+        if (runtime != g_input.runtime)
+            return false;
+
         g_reshade_overlay_open.store(open, std::memory_order_relaxed);
         if (!open)
             arknights::cancel_shortcut_capture();
         if (open && g_input.window != nullptr)
             PostMessageW(g_input.window, k_cancel_drag_message, 0, 0);
         return false;
+    }
+
+    void draw_game_shortcut_settings(reshade::api::effect_runtime *runtime)
+    {
+        if (runtime == g_input.runtime)
+            arknights::draw_shortcut_settings(runtime);
     }
 }
 
@@ -589,7 +609,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
         arknights::load_shortcut_settings();
         reshade::register_overlay(
             "ArknightsEnhancer",
-            arknights::draw_shortcut_settings);
+            draw_game_shortcut_settings);
         reshade::register_event<reshade::addon_event::init_effect_runtime>(on_init_effect_runtime);
         reshade::register_event<reshade::addon_event::destroy_effect_runtime>(on_destroy_effect_runtime);
         reshade::register_event<reshade::addon_event::reshade_present>(on_reshade_present);
