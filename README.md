@@ -1,5 +1,10 @@
 # ArknightsEnhancer
 
+> [!IMPORTANT]
+> **This standalone repository is deprecated.** Arknights Enhancer has moved to [Rat's Enhancer](https://github.com/ItsTheSewerRat/rats-enhancer).
+>
+> [Arknights setup guide](https://github.com/ItsTheSewerRat/rats-enhancer/tree/main/enhancers/arknights) · [Arknights downloads](https://github.com/ItsTheSewerRat/rats-enhancer/releases?q=arknights)
+
 A 64-bit ReShade add-on with quality-of-life features for the official Arknights PC client.
 
 ## Features
